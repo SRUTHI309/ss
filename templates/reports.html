@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Reports - Student DBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+                        <path d="M19 12.09l-7 3.82-7-3.82V17l7 4.15 7-4.15v-4.91z"/>
+                    </svg>
+                </div>
+                <div class="logo-text">Student DBMS</div>
+            </div>
+            
+            <nav>
+                <ul class="nav-links">
+                    <li>
+                        <a href="/">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="/reports">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                            SQL Reports
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn btn-secondary btn-block">
+                    <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor; margin-right: 8px;"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1>SQL Reports</h1>
+                    <p>Execute relational database queries to analyze student statistics</p>
+                </div>
+            </header>
+
+            <!-- Reports Layout -->
+            <div class="reports-layout">
+                <!-- Preset Queries Sidebar -->
+                <section class="preset-queries-panel">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--text-main);">SQL Query Templates</h3>
+                    
+                    <button class="query-chip active" data-sql="SELECT * FROM STUDENT;">
+                        <h4>All Student Records</h4>
+                        <p>Retrieve all details of every registered student</p>
+                    </button>
+                    
+                    <button class="query-chip" data-sql="SELECT * FROM STUDENT WHERE Marks >= 90;">
+                        <h4>Top Performers (Marks &ge; 90)</h4>
+                        <p>List high-achieving students with marks above 90</p>
+                    </button>
+                    
+                    <button class="query-chip" data-sql="SELECT * FROM STUDENT WHERE Attendance < 75.0;">
+                        <h4>Low Attendance Watchlist (&lt; 75%)</h4>
+                        <p>Identify students with attendance issues</p>
+                    </button>
+                    
+                    <button class="query-chip" data-sql="SELECT Department, COUNT(*) AS Student_Count, ROUND(AVG(Marks), 2) AS Average_Marks, ROUND(AVG(Attendance), 2) AS Average_Attendance FROM STUDENT GROUP BY Department;">
+                        <h4>Department Performance Summary</h4>
+                        <p>Show student count, average marks and attendance grouped by department</p>
+                    </button>
+                    
+                    <button class="query-chip" data-sql="SELECT Gender, COUNT(*) AS Count, ROUND(AVG(Marks), 2) AS Avg_Marks FROM STUDENT GROUP BY Gender;">
+                        <h4>Gender Demographics Analysis</h4>
+                        <p>Get count and average marks distribution by gender</p>
+                    </button>
+                </section>
+
+                <!-- Interactive SQL Console -->
+                <section class="sql-editor-container">
+                    <div class="glass-panel" style="padding: 24px;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--text-main);">SQL Console</h3>
+                        
+                        <div class="sql-textarea-wrapper">
+                            <textarea id="sqlTextarea" spellcheck="false" placeholder="Write or select a SQL query here...">SELECT * FROM STUDENT;</textarea>
+                        </div>
+                        
+                        <div class="sql-actions" style="margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="document.getElementById('sqlTextarea').value = '';">Clear</button>
+                            <button class="btn btn-primary" id="executeQueryBtn">
+                                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M8 5v14l11-7z"/></svg>
+                                Run Query
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Console Output Panel -->
+                    <div class="console-output glass-panel" id="outputPanel">
+                        <div class="console-title">
+                            Output Console
+                        </div>
+                        <div class="console-status" id="consoleStatus">
+                            Console ready. Select or run a query above.
+                        </div>
+                        <div id="consoleOutput">
+                            <!-- Query results displayed here -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation Toggle -->
+    <button class="menu-toggle" id="menuToggle">
+        <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: white;"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    </button>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
